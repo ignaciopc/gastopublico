@@ -171,7 +171,10 @@ export default function Navbar() {
         <NavSearch />
 
         {/* Badge de frecuencia de actualización */}
-        <span className="tag tag-live mono hidden sm:inline-flex" style={{ fontSize: 10 }}>ACTUALIZACIÓN DIARIA</span>
+        {/* El wrapper lleva `hidden`: `.tag` es CSS sin capa y ganaba a la utilidad de Tailwind, así que el badge se veía (y se cortaba) en móvil. */}
+        <span className="hidden sm:inline-flex">
+          <span className="tag tag-live mono" style={{ fontSize: 10 }}>ACTUALIZACIÓN DIARIA</span>
+        </span>
 
         {/* Theme toggle */}
         <button

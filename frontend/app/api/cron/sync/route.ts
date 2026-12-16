@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { syncIgaeExtracto } from '@/lib/sync/igae';
-import { syncContratosToSupabase } from '@/lib/sync/contratos';
+import { syncContratosToSupabase, logPlaceFetchError } from '@/lib/sync/contratos';
 import { syncSubvencionesToSupabase } from '@/lib/sync/subvenciones';
 import { fetchPlaceContratos } from '@/lib/data/place';
 import { cacheInvalidateAll } from '@/lib/cache';
@@ -21,8 +21,7 @@ export async function GET(req: NextRequest) {
   const [igaeResult, contratosResult, subvencionesResult] = await Promise.all([
     syncIgaeExtracto().catch(err => ({ cargado: null, filas: 0, error: err instanceof Error ? err.message : String(err) })),
     fetchPlaceContratos()
-      .then(contratos => syncContratosToSupabase(contratos))
-      .catch(err => ({ rows: 0, error: err instanceof Error ? err.message : String(err) })),
+      .then(contratos => syncContratosToSupabase(contratos), err => logPlaceFetchError(err, now.toISOString())),
     syncSubvencionesToSupabase(2024),
   ]);
 
