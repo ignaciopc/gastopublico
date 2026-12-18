@@ -56,3 +56,25 @@ export async function syncContratosToSupabase(contratos: Contract[]): Promise<{
     return { rows: 0, error: msg };
   }
 }
+
+/**
+ * Registra en sync_log un fallo al descargar el feed de PLACE.
+ * Sin esto, un error de red o un HTTP != 200 no dejaba rastro: el cron
+ * devolvía el error en la respuesta y nadie lo veía.
+ */
+export async function logPlaceFetchError(err: unknown, started: string): Promise<{ rows: number; error: string }> {
+  const msg = `Descarga del feed: ${err instanceof Error ? err.message : String(err)}`;
+  try {
+    await getServerSupabase().from('sync_log').insert({
+      source: 'PLACE',
+      rows_synced: 0,
+      success: false,
+      error_msg: msg.slice(0, 500),
+      started_at: started,
+      finished_at: new Date().toISOString(),
+    });
+  } catch {
+    // Si tampoco se puede escribir en sync_log, el error vuelve en la respuesta del cron.
+  }
+  return { rows: 0, error: msg };
+}
